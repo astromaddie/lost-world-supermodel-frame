@@ -23,13 +23,15 @@ export STUB_ARGS_FILE=$TEST_ROOT/args.txt STUB_ENV_FILE=$TEST_ROOT/env.txt
 export XDG_DATA_HOME=$DATA_HOME HOME=$TEST_ROOT/home LD_LIBRARY_PATH=/system-test/lib
 mkdir -p "$HOME"
 
-"$APP/run-frame.sh" --probe 2 --force-render
+"$APP/lost-world-vr.sh" --probe 2 --force-render </dev/null 2>/dev/null
 grep -Fx -- '-vr-probe' "$STUB_ARGS_FILE" >/dev/null
 grep -Fx -- '-vr-probe-seconds=2' "$STUB_ARGS_FILE" >/dev/null
 grep -Fx -- '-res=496,384' "$STUB_ARGS_FILE" >/dev/null
 grep -Fx -- '-vr-probe-force-render' "$STUB_ARGS_FILE" >/dev/null
 grep -Fx -- "$APP/lib:/system-test/lib" "$STUB_ENV_FILE" >/dev/null
 PERSIST=$DATA_HOME/lost-world-supermodel-frame
+# Without a terminal (as Steam runs it) the launcher logs to the data folder.
+grep -F 'lost-world-vr.sh' "$PERSIST/lost-world-vr.log" >/dev/null
 cmp "$APP/Config/Games.xml" "$PERSIST/Config/Games.xml"
 cmp "$APP/Assets/VRMenuFont.ttf" "$PERSIST/Assets/VRMenuFont.ttf"
 for asset in FrameArcadeGun.obj FrameArcadeGun.mtl FrameArcadeGun.json FrameArcadeGun-NOTICE.txt; do
@@ -78,10 +80,20 @@ grep -Fx -- "$ROM" "$STUB_ARGS_FILE" >/dev/null
 mkdir -p "$PERSIST/ROMs"
 cp "$ROM" "$PERSIST/ROMs/lostwsga.zip"
 "$APP/run-frame.sh" -show-fps
+# The old name still runs the same launcher.
 grep -Fx -- '-vr' "$STUB_ARGS_FILE" >/dev/null
 grep -Fx -- "$PERSIST/ROMs/lostwsga.zip" "$STUB_ARGS_FILE" >/dev/null
 grep -Fx 'user config' "$PERSIST/Config/Supermodel.ini" >/dev/null
 grep -Fx 'user asset' "$PERSIST/Assets/VRMenuFont.ttf" >/dev/null
+
+# LOST_WORLD_DATA_DIR moves the whole data folder.
+ALT=$TEST_ROOT/alt-data
+mkdir -p "$ALT/ROMs"
+cp "$ROM" "$ALT/ROMs/lostwsga.zip"
+LOST_WORLD_DATA_DIR=$ALT "$APP/lost-world-vr.sh" 2>/dev/null
+grep -Fx -- "$ALT/ROMs/lostwsga.zip" "$STUB_ARGS_FILE" >/dev/null
+cmp "$APP/Config/Games.xml" "$ALT/Config/Games.xml"
+test -f "$ALT/lost-world-vr.log"
 
 grep -Fx 'private game gun' "$PERSIST/Assets/VRGameGun.obj" >/dev/null
 grep -Fx 'private custom gun' "$PERSIST/Assets/VRGunModel.obj" >/dev/null

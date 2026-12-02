@@ -92,6 +92,7 @@ if [ ! -x "$BIN" ]; then
 fi
 mkdir -p "$STAGE/lib" "$STAGE/Config" "$STAGE/Assets" "$STAGE/THIRD-PARTY-NOTICES"
 install -m 0755 "$BIN" "$STAGE/supermodel"
+install -m 0755 Scripts/frame/lost-world-vr.sh "$STAGE/lost-world-vr.sh"
 install -m 0755 Scripts/frame/run-frame.sh "$STAGE/run-frame.sh"
 install -m 0644 Docs/STEAM_FRAME.md "$STAGE/README.md"
 install -m 0644 Docs/VR_ARCHITECTURE.md "$STAGE/VR_ARCHITECTURE.md"
@@ -210,7 +211,7 @@ python3 - "$STAGE" <<'PY'
 import pathlib, sys
 root = pathlib.Path(sys.argv[1])
 expected = {
-    "supermodel", "run-frame.sh", "README.md", "VR_ARCHITECTURE.md", "LICENSE.txt",
+    "supermodel", "lost-world-vr.sh", "run-frame.sh", "README.md", "VR_ARCHITECTURE.md", "LICENSE.txt",
     "BUILD-METADATA.json", "SHA256SUMS",
     "lib/libopenxr_loader.so.1", "lib/libjsoncpp.so.25", "lib/libSDL2_net-2.0.so.0",
     "Config/Games.xml", "Config/Music.xml",
