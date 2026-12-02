@@ -108,7 +108,18 @@ done
 find_library()
 {
   soname=$1
-  path=$(ldconfig -p | awk -v name="$soname" '$1 == name && tolower($0) ~ /aarch64/ { print $NF; exit }')
+  # Look in the multiarch directories first: ldconfig segfaults under qemu-user
+  # on x86-64 hosts, so it's only a fallback.
+  path=
+  for dir in /usr/lib/aarch64-linux-gnu /lib/aarch64-linux-gnu; do
+    if [ -f "$dir/$soname" ]; then
+      path=$dir/$soname
+      break
+    fi
+  done
+  if [ -z "$path" ]; then
+    path=$(ldconfig -p 2>/dev/null | awk -v name="$soname" '$1 == name && tolower($0) ~ /aarch64/ { print $NF; exit }') || path=
+  fi
   if [ -z "$path" ] || [ ! -f "$path" ]; then
     printf 'Missing ARM64 runtime library: %s\n' "$soname" >&2
     exit 1
