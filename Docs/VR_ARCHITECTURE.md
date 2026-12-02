@@ -116,6 +116,15 @@ stages, check unchanged-source readbacks, and keep captured correctness runs
 separate from timing and physical controller acceptance. Reduce images to compact
 evidence grids and remove full-resolution development captures after review.
 
+## Backdrop limits (captured 2026-12-02)
+
+Eye captures through the Steam library at frame 1500 (the storm intro) and 4201 (the jungle attract demo), compared with a flat x86 build of the same source under Xvfb, show two artifacts. Both come from `DrawBackdrop`, not from a regression.
+
+- With `VRBackdropFill` on and a 3D scene showing, the 4:3 background is drawn with `GL_MIRRORED_REPEAT` across a quad 2.5 screen-widths past each edge. A 90-degree-wide eye at 1080 pixels holds about three mirrored copies across and four down, so cloud and storm backdrops read as a kaleidoscope, and dark rows in the source become dark bands.
+- The quad is a plane at the near distance, rotation only. Its edge sits about 66 degrees off the game's forward axis (tan 0.384 + 5 x 0.384 = 2.3), so at 90 degrees of head yaw half the eye is black with the plane's edge in view.
+
+The 3D world itself filled the eye in the jungle capture (coverage mask nonzero almost everywhere). A sky that fades, or a cube or sphere for the backdrop, would change the look, so it's left for a deliberate change.
+
 ## Reproduction
 
 The native target builds from the ARM64 `ubuntu:22.04` base image. `Scripts/frame/Dockerfile` installs the pinned Jammy compiler, OpenGL, SDL2, SDL2_net and OpenXR development packages plus host verification tools; it does not depend on another repository's image:
@@ -124,7 +133,7 @@ The native target builds from the ARM64 `ubuntu:22.04` base image. `Scripts/fram
 Scripts/frame/build.sh
 ```
 
-The build uses two jobs, creates separate `objframe/` and `binframe/` outputs, and writes the portable archive under `dist/`. Re-running the packaging step stages and verifies both outputs before replacing the previous generated package. No ROM, NVRAM, private gun model or menu artwork is included. The independently created CC-BY-4.0 Namco Arcade Gun by Martoscar is included with its attribution and conversion manifest. `run-frame.sh --probe 30 --force-render` runs the bounded ROM-free diagnostic. Normal launch selects `ROMs/lostwsga.zip` in the persistent data tree or accepts a ROM path explicitly, resolved against the launcher's caller directory. `--flat` provides the same persistent-data launcher with the Frame-only `-no-vr` config override.
+The build uses two jobs, creates separate `objframe/` and `binframe/` outputs, and writes the portable archive under `dist/`. Re-running the packaging step stages and verifies both outputs before replacing the previous generated package. No ROM, NVRAM, private gun model or menu artwork is included. The independently created CC-BY-4.0 Namco Arcade Gun by Martoscar is included with its attribution and conversion manifest. `lost-world-vr.sh --probe 30 --force-render` runs the bounded ROM-free diagnostic. Normal launch selects `ROMs/lostwsga.zip` in the persistent data tree or accepts a ROM path explicitly, resolved against the launcher's caller directory. `--flat` provides the same persistent-data launcher with the Frame-only `-no-vr` config override.
 
 ## Frame-rate target and renderer cost
 

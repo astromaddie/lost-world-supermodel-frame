@@ -28,7 +28,7 @@ If it doesn't start, look at lost-world-vr.log and Supermodel.log in
 ~/.local/share/lost-world-supermodel-frame.
 
 Controls: trigger fires, the gun hand's grip reloads, A or Y starts, B or X
-inserts a coin, Menu opens the options. Hold View for a second to recentre.
+inserts a coin, right Menu opens the options. Hold View for a second to recentre.
 
 Source: https://github.com/astromaddie/lost-world-supermodel-frame
 (steam-frame branch, built from @REVISION@)

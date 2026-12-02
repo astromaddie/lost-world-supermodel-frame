@@ -1,8 +1,10 @@
 # Steam Frame Package
 
-`lost-world-supermodel-frame-linux-arm64.tar.gz` is a portable native ARM64 Linux build. Extract it to a writable or read-only installation directory and launch `run-frame.sh` from Steam or a terminal. The launcher stores configuration, assets and ROMs under `$XDG_DATA_HOME/lost-world-supermodel-frame` (or `$HOME/.local/share/lost-world-supermodel-frame`) and copies packaged defaults only when a file is absent. Supermodel creates its default `Config/Supermodel.ini` there on first launch; a personal configuration is never replaced.
+`lost-world-supermodel-frame-linux-arm64.tar.gz` is a portable native ARM64 Linux build. The release zip wraps it with `install-lostworld.sh`, which installs it to `~/Games/LostWorldVR` and adds the Steam entry for you (see the main README). To set it up by hand, extract it to a writable or read-only installation directory and launch `lost-world-vr.sh` from Steam or a terminal. `run-frame.sh` is the old name and just runs `lost-world-vr.sh`. The launcher stores configuration, assets and ROMs under `$XDG_DATA_HOME/lost-world-supermodel-frame` (or `$HOME/.local/share/lost-world-supermodel-frame`) and copies packaged defaults only when a file is absent. Supermodel creates its default `Config/Supermodel.ini` there on first launch; a personal configuration is never replaced.
 
-Use a Steam shortcut with Steam Linux Runtime 4 ARM64 for tracked-controller play. Terminal launches are useful for the flat mode and diagnostics.
+Use a Steam shortcut with Steam Linux Runtime 4 ARM64 for tracked-controller play, marked as a VR app (Include in VR Library), and give it a SteamVR per-app refresh rate of 72 Hz. Terminal launches are useful for the flat mode and diagnostics.
+
+Without a terminal, as when Steam starts it, the launcher writes its own messages and the emulator's output to `lost-world-vr.log` in the data directory, keeping the previous launch's as `lost-world-vr.log.prev`. A missing ROM shows up there. `LOST_WORLD_DATA_DIR` points the launcher at a different data directory, which is how the installer keeps a test install apart from your real one.
 
 The package contains the emulator, bundled SDL2_net, OpenXR loader and jsoncpp dependencies, their upstream copyright/license notices, public game/music databases, the crosshair assets and the licensed menu font. It contains no ROM, save/NVRAM, local `Supermodel.ini`, private gun model or menu artwork. Add your own `ROMs/lostwsga.zip` under the persistent data directory, or pass a ROM path to the launcher.
 
@@ -11,11 +13,11 @@ The Game gun option includes the Namco Arcade Gun model by Martoscar under CC BY
 Examples:
 
 ```sh
-./run-frame.sh --probe 30
-./run-frame.sh --probe 30 --force-render
-./run-frame.sh --flat /path/to/lostwsga.zip -show-fps
-./run-frame.sh /path/to/lostwsga.zip
-./run-frame.sh /path/to/lostwsga.zip -vr-game-diagnostic -vr-game-diagnostic-yaw=90
+./lost-world-vr.sh --probe 30
+./lost-world-vr.sh --probe 30 --force-render
+./lost-world-vr.sh --flat /path/to/lostwsga.zip -show-fps
+./lost-world-vr.sh /path/to/lostwsga.zip
+./lost-world-vr.sh /path/to/lostwsga.zip -vr-game-diagnostic -vr-game-diagnostic-yaw=90
 ```
 
 The force-render switch is diagnostic and applies only to the ROM-free probe. The probe reports the runtime's original `shouldRender` state and exits unsuccessfully if it submits no stereo projection, sees an OpenXR/OpenGL error, or samples an unexpected eye colour. `--flat` passes the Frame-only `-no-vr` override so a saved `VR=true` cannot start an XR session.
@@ -53,7 +55,9 @@ including GCC 11, SDL2, SDL2_net, OpenGL/GLU, X11, zlib and the OpenXR loader.
 There are no submodules and no game data is needed to compile or verify the package.
 If Docker reports that a pinned package version is unavailable, check the Dockerfile
 against the Jammy archive rather than silently switching to a newer distro: the
-packager checks the Frame ABI floor.
+packager checks the Frame ABI floor. Ubuntu drops superseded point releases from the
+ports archive, so the pins need bumping now and then (binutils, git and libsdl2-dev
+did in December 2026).
 
 `build.sh` performs these steps in order:
 
@@ -68,12 +72,14 @@ packager checks the Frame ABI floor.
    under Xvfb. These are host checks, not a SteamVR session.
 
 The outputs are `dist/lost-world-supermodel-frame-linux-arm64/` and the matching
-`.tar.gz`. Copy the archive to the headset, extract it, and create the Steam shortcut
+`.tar.gz`. `Scripts/frame/installer/make_release.sh VERSION dist/lost-world-supermodel-frame-linux-arm64 OUT`
+wraps the package with the installer into `LostWorldVR-v<VERSION>-SteamFrame-install.zip`.
+Or copy the archive to the headset, extract it, and create the Steam shortcut
 described above. Don't add ROMs or personal assets to the generated package folder:
 repackaging verifies the old checksums before replacing it and refuses unrecognized
 or modified output. Put those files in the launcher's persistent data directory.
 
 To check an extracted package on Linux, run `sha256sum -c SHA256SUMS` from inside it.
 On macOS use `shasum -a 256 -c SHA256SUMS`. For a ROM-free headset check, launch
-`run-frame.sh --probe 30` through Steam. `--force-render` is only for deliberate
+`lost-world-vr.sh --probe 30` through Steam. `--force-render` is only for deliberate
 standby diagnostics; ordinary gameplay doesn't use it.

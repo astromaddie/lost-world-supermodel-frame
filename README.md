@@ -23,18 +23,32 @@ The upstream PC VR port was developed with Quest 3 and Virtual Desktop (VDXR). S
 
 > **No game files are included.** You need your own `lostwsga.zip` ROM set (The Lost World, Japan, Revision A), dumped from hardware you own. Please don't open issues or pull requests asking for ROMs.
 
-## Steam Frame Quick Start
+## Install on the Steam Frame
 
-Build the package with the instructions below, then copy and extract
-`dist/lost-world-supermodel-frame-linux-arm64.tar.gz` on the Frame. Add the extracted
-`run-frame.sh` to Steam as a non-Steam game, using Steam Linux Runtime 4 ARM64 for
-tracked-controller play. Launch it from the Steam library.
+1. Download `LostWorldVR-v0.2.1-SteamFrame-install.zip` from the [Releases](../../releases) page and unzip it.
+2. You need your own `lostwsga.zip` ROM set (The Lost World, Japan, Revision A).
+3. From a PC that can SSH to the Frame, run this inside the unzipped folder:
 
-Put your own `lostwsga.zip` in
-`~/.local/share/lost-world-supermodel-frame/ROMs/`, creating that folder if needed.
-You can also pass an absolute ROM path in the shortcut's launch options. Settings,
-NVRAM and saves stay in that data tree when you replace the app. If `XDG_DATA_HOME`
-is set, the launcher uses it instead of `~/.local/share`.
+```sh
+bash install-lostworld.sh --frame steamos@<your Frame> --rom /path/to/lostwsga.zip
+```
+
+Or copy the folder to the Frame and run `bash install-lostworld.sh --rom /path/to/lostwsga.zip` in a Desktop Mode terminal. Steam restarts once, then "The Lost World VR" is in your library.
+
+The installer puts the game in `~/Games/LostWorldVR` and checks your ROM set against the files the game needs. It adds a normal library entry set up as a VR app in Steam Linux Runtime 4 (arm64), with SteamVR at 72 Hz and 2160 pixels an eye for it. Your ROM, settings and saves live in `~/.local/share/lost-world-supermodel-frame`. Running it again upgrades in place and keeps them. `bash install-lostworld.sh --uninstall` takes the game back out and leaves your data alone.
+
+If it won't start from the library, look at `lost-world-vr.log` and `Supermodel.log` in that data folder.
+
+### Adding It to Steam by Hand
+
+If you'd rather build it yourself and skip the installer, point a non-Steam game at `lost-world-vr.sh` in the package, not `run-frame.sh` (that old name still works, but it's the same name as other ports' launchers). In its Properties set Compatibility to Steam Linux Runtime 4.0 (arm64) and turn on Include in VR Library. Without a per-app setting SteamVR may not offer the game 72 Hz, so set the app's refresh rate in SteamVR's per-app video settings too.
+
+### Known Issues
+
+- Past the edges of the original 4:3 screen, the game's 2D background is mirrored to fill your view. With a plain sky that's what you want. In scenes with clouds, storms or a textured backdrop you'll see the picture repeat like a kaleidoscope, with dark bands where the original has dark rows. Set `VRBackdropFill=0` in `Config/Supermodel.ini` if you'd rather have black around the screen.
+- That background is one flat panel in front of you. It stops about 65 degrees to each side, so if you turn your head far enough you'll see its edge and black beyond it.
+
+## Frame Controls
 
 | Frame Control | Action |
 | --- | --- |
@@ -52,7 +66,7 @@ at 2160 × 2160 was about 32 app submissions/s with the optimized transparency p
 compared with 27 for the legacy path. See [the conditions and results](Docs/VR_ARCHITECTURE.md#transparency-optimization-validation-2026-10-24)
 before comparing those numbers with other scenes or settings.
 
-[The Frame guide](Docs/STEAM_FRAME.md) covers installation, persistent data, flat
+[The Frame guide](Docs/STEAM_FRAME.md) covers the package, persistent data, flat
 mode, diagnostics and build troubleshooting. The options below are shared with the
 PC port, apart from the Frame control map above.
 
@@ -126,7 +140,10 @@ cd lost-world-supermodel-frame
 
 The script builds the pinned Ubuntu 22.04 ARM64 toolchain image, compiles with two
 jobs, packages `dist/lost-world-supermodel-frame-linux-arm64.tar.gz`, then runs the
-host checks. No ROM is needed. It rebuilds `objframe/` and `binframe/`; keep your
+host checks. On a Windows PC under WSL2 with qemu emulation it took me about 4 minutes
+for the image and 4.5 minutes to compile with 12 jobs, plus 5 minutes of checks; two
+jobs is a lot slower there. `Scripts/frame/installer/make_release.sh` turns the
+package into the installer zip. No ROM is needed. It rebuilds `objframe/` and `binframe/`; keep your
 personal data outside generated output directories. See [the full build guide](Docs/STEAM_FRAME.md#building-from-source)
 for prerequisites, exact outputs and what the checks cover.
 
