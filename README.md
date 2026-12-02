@@ -5,14 +5,16 @@ It runs natively on Linux ARM64 with OpenGL and OpenXR. The Frame additions incl
 tracked-controller aiming, Frame button bindings, recentering, portable packaging
 and persistent settings outside the install folder.
 
-The [Frame guide](https://github.com/astromaddie/lost-world-supermodel-frame/blob/steam-frame/Docs/STEAM_FRAME.md)
-covers building, packaging, game data and launching from Steam. You need your own
-Lost World ROM; the package doesn't include it.
+To install it, download `LostWorldVR-v0.2.1-SteamFrame-install.zip` from the
+[v0.2.1 release](https://github.com/astromaddie/lost-world-supermodel-frame/releases/tag/v0.2.1),
+unzip it and run `./install-lostworld.sh --rom /path/to/lostwsga.zip` on the Frame, or add
+`--frame steamos@frame.local` to run it from a computer that can SSH to it. It adds The Lost
+World VR to your library with the right settings. You need your own Lost World ROM set; the
+package doesn't include it. If it won't start from the library, it writes
+`lost-world-vr.log` in its data folder.
 
-```sh
-git clone --recurse-submodules --branch steam-frame https://github.com/astromaddie/lost-world-supermodel-frame.git
-cd lost-world-supermodel-frame
-```
+The [Frame guide](https://github.com/astromaddie/lost-world-supermodel-frame/blob/steam-frame/Docs/STEAM_FRAME.md)
+covers building it yourself, packaging, game data and launching from Steam.
 
 The original PC VR README for `main` follows. Use the Frame guide above for
 standalone builds rather than the Windows instructions below.
