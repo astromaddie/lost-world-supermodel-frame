@@ -88,7 +88,7 @@ public:
                                        // game shows 3D (play, cutscenes), fixed for 2D menus
     bool  hideP2Prompt       = true;   // leave out player 2's "PRESS START BUTTON" during play
     bool  staticFill         = true;   // extend the game's hit "static" and full-screen tints over the whole view
-    bool  backdropFill       = true;   // continue the game's background (sky) past its 4:3 screen, mirrored
+    bool  backdropFill       = false;  // continue the game's background (sky) past its 4:3 screen, mirrored
     int   vignette           = 2;      // comfort vignette during fast camera turns, 0 off .. 3 strong
     int   hudFilter          = 1;      // 2D layer scaling: 0 soft, 1 sharp, 2 smooth edges
     float aimNudgeX          = 0.f;    // aim fine-tune, degrees
