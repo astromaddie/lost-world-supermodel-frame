@@ -4,15 +4,15 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      binutils=2.38-4ubuntu2.12 \
+      binutils=2.38-4ubuntu2.14 \
       build-essential=12.9ubuntu3 \
       gcc-11=11.4.0-1ubuntu1~22.04.3 \
       g++-11=11.4.0-1ubuntu1~22.04.3 \
-      git=1:2.34.1-1ubuntu1.18 \
+      git=1:2.34.1-1ubuntu1.20 \
       libgl-dev=1.4.0-1 \
       libglew-dev=2.2.0-4 \
       libglu1-mesa-dev=9.0.2-1 \
-      libsdl2-dev=2.0.20+dfsg-2ubuntu1.22.04.1 \
+      libsdl2-dev=2.0.20+dfsg-2ubuntu1.22.04.2 \
       libsdl2-net-dev=2.0.1+dfsg1-7 \
       libopenxr-dev=1.0.20~dfsg1-1build1 \
       libopenxr-loader1=1.0.20~dfsg1-1build1 \
