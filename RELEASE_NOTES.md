@@ -17,12 +17,13 @@ What changed:
 - The installer puts the game in `~/Games/LostWorldVR`, checks your ROM set against the files the game needs and adds a normal library entry. It's marked as a VR app, runs in Steam Linux Runtime 4 (arm64), and gets SteamVR's per-app 72 Hz and 2160 pixel eye settings. Running it again upgrades in place. `--uninstall` takes it out and keeps your ROM, settings and saves.
 - Steam now starts `lost-world-vr.sh`. The old `run-frame.sh` still works for existing shortcuts, but it's a name other ports use too, and a shared launcher name can make Steam stall at a controller prompt.
 - When Steam starts the game, the launcher logs to `~/.local/share/lost-world-supermodel-frame/lost-world-vr.log`. Before, a missing ROM or a failed start from the library just did nothing.
+- The mirrored background fill is off by default now. It tiled the storm and cloud backdrops across your whole view like a kaleidoscope, which is probably the graphical glitch people saw. You get black around the original 4:3 screen instead, and the 3D world still draws past it. `VRBackdropFill = 1` in `Config/Supermodel.ini` turns the fill back on. The installer doesn't write that line, so upgrades pick up the new default. If you added `VRBackdropFill = 1` yourself, take it out or set it to 0.
 - Building from source works again on an x86 PC with WSL2 or Linux. Three pinned Ubuntu packages had dropped out of the archive, `ldconfig` crashed under qemu while packaging, and git refused the mounted source tree.
 
 Known issues:
 
-- Past the edges of the original 4:3 screen the game's background is mirrored to fill your view. With cloud or storm backdrops it repeats like a kaleidoscope, with dark bands. `VRBackdropFill=0` in `Config/Supermodel.ini` turns it off.
-- That background is one flat panel. Turn your head far enough to the side and you'll see where it ends.
+- With the fill off, the 2D background stops at the edges of the original screen. Turn your head 90 degrees in the storm intro and it's black apart from the score text and your gun.
+- If you turn the fill on, cloud and storm backdrops tile, and the filled panel ends about 65 degrees to each side.
 
 If you added the game to Steam by hand and it won't start from the library, try the installer, or check that the entry has Include in VR Library on and Steam Linux Runtime 4.0 (arm64) as its compatibility tool. Then look at `lost-world-vr.log`.
 

@@ -12,7 +12,7 @@ This port reuses the upstream Linux ARM64/OpenGL/OpenXR path on SteamOS. Frame-o
 | Lighting | The New3D VR shader applies each eye camera transform and the existing lighting inputs. |
 | Flat/menu viewports | Small flat viewports use `DrawVRSubViewports`; they are not treated as stereo world geometry. |
 | HUD | Top-layer alpha is derived in the shader; parked/hidden model rules remove letterbox and cutscene sight. |
-| Backdrop | The 4:3 background is mirrored beyond both axes at infinity, with rotation only; its uploaded texture persists across retained-scene redraws. |
+| Backdrop | The 4:3 background stays on the original screen by default (`VRBackdropFill = 0`). With `VRBackdropFill = 1` it's mirrored beyond both axes at infinity, with rotation only. Its uploaded texture persists across retained-scene redraws. |
 | Light-gun hit test | The existing flat pass remains authoritative. VR aim uses a one-frame PBO result collected in `CollectLos`. |
 | Menu and gun overlays | Existing OpenXR paths draw them after the game scene; the colour probe bypasses these paths. |
 
@@ -118,12 +118,14 @@ evidence grids and remove full-resolution development captures after review.
 
 ## Backdrop limits (captured 2026-12-02)
 
-Eye captures through the Steam library at frame 1500 (the storm intro) and 4201 (the jungle attract demo), compared with a flat x86 build of the same source under Xvfb, show two artifacts. Both come from `DrawBackdrop`, not from a regression.
+Eye captures through the Steam library at frame 1500 (the storm intro) and 4201 (the jungle attract demo), compared with a flat x86 build of the same source under Xvfb, showed two artifacts with the fill on, which was the default then. Both come from `DrawBackdrop`, not from a regression.
 
 - With `VRBackdropFill` on and a 3D scene showing, the 4:3 background is drawn with `GL_MIRRORED_REPEAT` across a quad 2.5 screen-widths past each edge. A 90-degree-wide eye at 1080 pixels holds about three mirrored copies across and four down, so cloud and storm backdrops read as a kaleidoscope, and dark rows in the source become dark bands.
 - The quad is a plane at the near distance, rotation only. Its edge sits about 66 degrees off the game's forward axis (tan 0.384 + 5 x 0.384 = 2.3), so at 90 degrees of head yaw half the eye is black with the plane's edge in view.
 
 The 3D world itself filled the eye in the jungle capture (coverage mask nonzero almost everywhere). A sky that fades, or a cube or sphere for the backdrop, would change the look, so it's left for a deliberate change.
+
+Because of the tiling, `VRBackdropFill` now defaults to 0 (`DesktopXR.h` `backdropFill = false` and `Config/Supermodel.ini`). The same storm-intro captures at frame 1500 with fill off show only the 4:3 picture with black around it at yaw 0, plus the 3D T. rex and rain past its edges. At yaw 90 the eye is black apart from the head-locked score text and the gun, so there's no panel edge to see. The Frame package doesn't ship `Supermodel.ini` and the in-headset menu doesn't write `VRBackdropFill`, so existing installs only keep the fill if the player set it by hand.
 
 ## Reproduction
 

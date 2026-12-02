@@ -8,7 +8,7 @@ The `steam-frame` branch adds Frame controller bindings, standalone display defa
 
 ## Features
 
-- **Stereo 3D with head tracking.** The game's 3D world is drawn around you, beyond the edges of the original 4:3 screen, and the sky carries on past them.
+- **Stereo 3D with head tracking.** The game's 3D world is drawn around you, beyond the edges of the original 4:3 screen.
 - **The controller is the gun.** You can aim and shoot anywhere in the headset's view, up to a screen-width past each edge of the original screen. The game has no crosshair during play, so a red ring shows where your gun hand points. The game's own cutscene sight is hidden, so there is only ever one.
 - **A gun in your hand.** The Frame package includes Martoscar's CC BY 4.0 arcade gun with blue/red options. You can still use your own model (see below).
 - **Recoil.** The controller vibrates while you fire.
@@ -45,8 +45,8 @@ If you'd rather build it yourself and skip the installer, point a non-Steam game
 
 ### Known Issues
 
-- Past the edges of the original 4:3 screen, the game's 2D background is mirrored to fill your view. With a plain sky that's what you want. In scenes with clouds, storms or a textured backdrop you'll see the picture repeat like a kaleidoscope, with dark bands where the original has dark rows. Set `VRBackdropFill=0` in `Config/Supermodel.ini` if you'd rather have black around the screen.
-- That background is one flat panel in front of you. It stops about 65 degrees to each side, so if you turn your head far enough you'll see its edge and black beyond it.
+- The game's 2D background only covers the original 4:3 screen, so it's black around it. The 3D world still draws past the edges, and if you turn your head 90 degrees in the storm intro you'll see black with the score text and your gun.
+- `VRBackdropFill = 1` in `Config/Supermodel.ini` mirrors the background past the screen to fill your view. That works with a plain sky, but clouds and storms repeat like a kaleidoscope, with dark bands where the original has dark rows. It's also one flat panel that stops about 65 degrees to each side. It was on by default before v0.2.1. If you added that line yourself, take it out or set it to 0.
 
 ## Frame Controls
 
